@@ -408,6 +408,53 @@
       transform: translateY(-1px);
     }
     .op-btn:active { transform: translateY(0); }
+    .op-btn.demo-active {
+      background: linear-gradient(145deg, rgba(0, 216, 255, 0.35), rgba(0, 119, 255, 0.38));
+      border-color: #00f0ff;
+      color: #ffffff;
+      box-shadow: 0 0 24px rgba(0, 216, 255, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transform: scale(1.02);
+    }
+
+    /* Demo Banner & Action Row */
+    .demo-guide {
+      display: none;
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(0, 216, 255, 0.14), rgba(0, 119, 255, 0.18));
+      border: 1px solid rgba(0, 216, 255, 0.45);
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+      color: var(--text-primary);
+      box-shadow: 0 0 20px rgba(0, 216, 255, 0.2);
+      line-height: 1.45;
+    }
+    .demo-guide strong { color: var(--neon-blue); }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .btn-row .btn { margin-top: 0; }
+
+    .replay-prompt {
+      display: none;
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(0, 216, 255, 0.12), rgba(16, 185, 129, 0.14));
+      border: 1px solid rgba(0, 216, 255, 0.45);
+      text-align: center;
+      box-shadow: 0 0 22px rgba(0, 216, 255, 0.22);
+    }
+    .replay-prompt p {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+    }
     .op-num {
       display: inline-flex;
       align-items: center;
@@ -724,12 +771,16 @@
         <input type="number" id="bf" value="0" min="0"/>
       </div>
     </div>
-    <button class="btn" onclick="startGame()">▶ Start Simulation</button>
+    <div class="btn-row">
+      <button class="btn" onclick="startGame(false)">▶ Start Simulation</button>
+      <button class="btn btn-secondary" style="margin-top:0" onclick="startGame(true)">🎬 Watch Step-by-Step Demo</button>
+    </div>
   </div>
 
   <!-- Game card (hidden until started) -->
   <div class="card" id="game-card" style="display:none">
     <div id="winner-banner">🎉 Goal State Reached! Puzzle Solved!</div>
+    <div id="demo-guide" class="demo-guide"></div>
     <div class="status-row">
       <div id="status-badge" class="status-badge status-playing">● Active Simulation</div>
       <div class="steps-counter">Moves: <strong id="move-count">0</strong></div>
@@ -762,16 +813,28 @@
 
     <div class="section-title">Available Operations</div>
     <div class="ops-grid">
-      <button class="op-btn" onclick="doOp(1)"><span class="op-num">1</span>Fill Jug A completely</button>
-      <button class="op-btn" onclick="doOp(2)"><span class="op-num">2</span>Fill Jug B completely</button>
-      <button class="op-btn" onclick="doOp(3)"><span class="op-num">3</span>Empty Jug A</button>
-      <button class="op-btn" onclick="doOp(4)"><span class="op-num">4</span>Empty Jug B</button>
-      <button class="op-btn" onclick="doOp(5)"><span class="op-num">5</span>Pour A → B</button>
-      <button class="op-btn" onclick="doOp(6)"><span class="op-num">6</span>Pour B → A</button>
-      <button class="op-btn" onclick="doOp(7)"><span class="op-num">7</span>All of B → A</button>
-      <button class="op-btn" onclick="doOp(8)"><span class="op-num">8</span>All of A → B</button>
+      <button class="op-btn" id="op-btn-1" onclick="doOp(1)"><span class="op-num">1</span>Fill Jug A completely</button>
+      <button class="op-btn" id="op-btn-2" onclick="doOp(2)"><span class="op-num">2</span>Fill Jug B completely</button>
+      <button class="op-btn" id="op-btn-3" onclick="doOp(3)"><span class="op-num">3</span>Empty Jug A</button>
+      <button class="op-btn" id="op-btn-4" onclick="doOp(4)"><span class="op-num">4</span>Empty Jug B</button>
+      <button class="op-btn" id="op-btn-5" onclick="doOp(5)"><span class="op-num">5</span>Pour A → B</button>
+      <button class="op-btn" id="op-btn-6" onclick="doOp(6)"><span class="op-num">6</span>Pour B → A</button>
+      <button class="op-btn" id="op-btn-7" onclick="doOp(7)"><span class="op-num">7</span>All of B → A</button>
+      <button class="op-btn" id="op-btn-8" onclick="doOp(8)"><span class="op-num">8</span>All of A → B</button>
     </div>
-    <button class="btn btn-secondary" onclick="resetGame()">↩ Reconfigure Puzzle</button>
+
+    <div id="replay-prompt" class="replay-prompt">
+      <p id="replay-title">Would you like to do it again?</p>
+      <div class="btn-row" style="margin-top:0">
+        <button class="btn" onclick="replayDemo()">🔁 Watch Demo Again</button>
+        <button class="btn btn-secondary" onclick="tryYourself()">🎮 Try It Yourself</button>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" id="auto-demo-btn" onclick="runAutoDemo()">🎬 Auto Demo</button>
+      <button class="btn btn-secondary" onclick="resetGame()">↩ Reconfigure Puzzle</button>
+    </div>
   </div>
 
   <!-- Log card -->
@@ -860,9 +923,67 @@
     })();
 
     let state = {};
+    let initialConfig = {};
     let moves = 0;
+    let demoTimer = null;
+    let isDemoRunning = false;
 
-    function startGame() {
+    const OP_NAMES = {
+      1: 'Fill Jug A completely',
+      2: 'Fill Jug B completely',
+      3: 'Empty Jug A',
+      4: 'Empty Jug B',
+      5: 'Pour A → B (until B full or A empty)',
+      6: 'Pour B → A (until A full or B empty)',
+      7: 'Pour all of B → A',
+      8: 'Pour all of A → B'
+    };
+
+    function clearHighlights() {
+      for (let i = 1; i <= 8; i++) {
+        const btn = document.getElementById('op-btn-' + i);
+        if (btn) btn.classList.remove('demo-active');
+      }
+    }
+
+    function stopDemo() {
+      if (demoTimer) { clearTimeout(demoTimer); demoTimer = null; }
+      isDemoRunning = false;
+      clearHighlights();
+    }
+
+    function findShortestPath(a, b, startA, startB, targetA, targetB) {
+      if (startA === targetA && startB === targetB) return [];
+      const visited = new Set([`${startA},${startB}`]);
+      const queue = [{ x: startA, y: startB, path: [] }];
+
+      while (queue.length > 0) {
+        const { x, y, path } = queue.shift();
+        const nexts = [
+          { op: 1, nx: a, ny: y },
+          { op: 2, nx: x, ny: b },
+          { op: 3, nx: 0, ny: y },
+          { op: 4, nx: x, ny: 0 },
+          { op: 5, nx: x - Math.min(x, b - y), ny: y + Math.min(x, b - y) },
+          { op: 6, nx: x + Math.min(y, a - x), ny: y - Math.min(y, a - x) },
+        ];
+        if (x + y <= a && y > 0) nexts.push({ op: 7, nx: x + y, ny: 0 });
+        if (x + y <= b && x > 0) nexts.push({ op: 8, nx: 0, ny: x + y });
+
+        for (const { op, nx, ny } of nexts) {
+          const key = `${nx},${ny}`;
+          if (visited.has(key)) continue;
+          visited.add(key);
+          const nextPath = [...path, { op, fromX: x, fromY: y, toX: nx, toY: ny }];
+          if (nx === targetA && ny === targetB) return nextPath;
+          queue.push({ x: nx, y: ny, path: nextPath });
+        }
+      }
+      return null;
+    }
+
+    function startGame(autoDemo = false) {
+      stopDemo();
       const a  = +document.getElementById('a').value;
       const b  = +document.getElementById('b').value;
       const ai = +document.getElementById('ai').value;
@@ -870,15 +991,28 @@
       const af = +document.getElementById('af').value;
       const bf = +document.getElementById('bf').value;
 
+      if (![a, b, ai, bi, af, bf].every(Number.isInteger)) {
+        alert('Please enter valid integer values!'); return;
+      }
+      if (a < 1 || b < 1) { alert('Jug capacities must be at least 1!'); return; }
+      if (ai < 0 || bi < 0 || af < 0 || bf < 0) {
+        alert('Water amounts cannot be negative!'); return;
+      }
       if (ai > a || bi > b) { alert('Initial water cannot exceed jug capacity!'); return; }
       if (af > a || bf > b) { alert('Target cannot exceed jug capacity!'); return; }
 
       state = { a, b, ai, bi, af, bf };
+      initialConfig = { a, b, ai, bi, af, bf };
       moves = 0;
       document.getElementById('move-count').textContent = moves;
       document.getElementById('setup-card').style.display = 'none';
       document.getElementById('game-card').style.display = 'block';
       document.getElementById('log-card').style.display = 'block';
+      document.getElementById('winner-banner').style.display = 'none';
+      document.getElementById('replay-prompt').style.display = 'none';
+      document.getElementById('demo-guide').style.display = 'none';
+      document.getElementById('status-badge').textContent = '● Active Simulation';
+      document.getElementById('status-badge').className = 'status-badge status-playing';
       document.getElementById('cap-a').textContent = state.a;
       document.getElementById('cap-b').textContent = state.b;
       document.getElementById('target-a').textContent = state.af;
@@ -887,49 +1021,139 @@
       updateJugs(state.ai, state.bi, state.a, state.b);
       addLog(`Initial state — Jug A: ${state.ai}, Jug B: ${state.bi}`, 'info');
       if (state.ai === state.af && state.bi === state.bf) {
-        document.getElementById('winner-banner').style.display = 'block';
-        document.getElementById('status-badge').textContent = '✓ Solved';
-        document.getElementById('status-badge').className = 'status-badge status-won';
+        onSolved(false);
+      } else if (autoDemo) {
+        runAutoDemo();
       }
     }
 
-    function doOp(op) {
-      if (!state || state.a === undefined) { addLog('⚠ Game not started', 'warn'); return; }
+    function doOp(op, fromDemo = false) {
+      if (isDemoRunning && !fromDemo) return Promise.resolve();
+      if (!state || state.a === undefined) { addLog('⚠ Game not started', 'warn'); return Promise.resolve(); }
       let { a, b, ai, bi, af, bf } = state;
       if (op === 1) ai = a;
       else if (op === 2) bi = b;
       else if (op === 3) ai = 0;
       else if (op === 4) bi = 0;
       else if (op === 5) {
-        if (b - bi > ai) { bi = ai + bi; ai = 0; }
-        else { ai = ai - (b - bi); bi = b; }
+        const pour = Math.min(ai, b - bi);
+        ai -= pour; bi += pour;
       } else if (op === 6) {
-        if (a - ai > bi) { ai = ai + bi; bi = 0; }
-        else { bi = bi - (a - ai); ai = a; }
-      } else if (op === 7) { ai = ai + bi; bi = 0; }
-      else if (op === 8) { bi = bi + ai; ai = 0; }
+        const pour = Math.min(bi, a - ai);
+        bi -= pour; ai += pour;
+      } else if (op === 7) {
+        if (ai + bi > a) {
+          addLog(`⚠ Cannot pour all of B (${bi}) into A (${ai}): exceeds Jug A capacity (${a})! Use Op 6 instead.`, 'warn');
+          return Promise.resolve();
+        }
+        ai = ai + bi; bi = 0;
+      } else if (op === 8) {
+        if (ai + bi > b) {
+          addLog(`⚠ Cannot pour all of A (${ai}) into B (${bi}): exceeds Jug B capacity (${b})! Use Op 5 instead.`, 'warn');
+          return Promise.resolve();
+        }
+        bi = bi + ai; ai = 0;
+      }
 
       state.ai = ai; state.bi = bi;
       const won = (ai === af && bi === bf);
       moves += 1;
       document.getElementById('move-count').textContent = moves;
       updateJugs(ai, bi, a, b);
-      addLog(`Move #${moves} (Op ${op}) → Jug A: ${ai}, Jug B: ${bi}`, won ? 'success' : 'info');
+      addLog(`Move #${moves} (Op ${op}: ${OP_NAMES[op]}) → Jug A: ${ai}, Jug B: ${bi}`, won ? 'success' : 'info');
       if (won) {
-        document.getElementById('winner-banner').style.display = 'block';
-        document.getElementById('status-badge').textContent = '✓ Solved';
-        document.getElementById('status-badge').className = 'status-badge status-won';
+        onSolved(fromDemo);
       }
+      return Promise.resolve();
+    }
+
+    function onSolved(wasDemo) {
+      document.getElementById('winner-banner').style.display = 'block';
+      document.getElementById('status-badge').textContent = '✓ Solved';
+      document.getElementById('status-badge').className = 'status-badge status-won';
+      document.getElementById('replay-title').textContent = wasDemo
+        ? '🎉 Demo Complete! Would you like to do it again?'
+        : '🎉 Puzzle Solved! Would you like to do it again?';
+      document.getElementById('replay-prompt').style.display = 'block';
+    }
+
+    function runAutoDemo() {
+      stopDemo();
+      const path = findShortestPath(state.a, state.b, state.ai, state.bi, state.af, state.bf);
+      const guide = document.getElementById('demo-guide');
+      if (path === null) {
+        guide.style.display = 'block';
+        guide.innerHTML = '⚠ <strong>No Solution Found:</strong> Target state (' + state.af + ', ' + state.bf + ') is unreachable from (' + state.ai + ', ' + state.bi + ') with capacities (' + state.a + ', ' + state.b + ').';
+        return;
+      }
+      if (path.length === 0) {
+        onSolved(true);
+        return;
+      }
+
+      isDemoRunning = true;
+      guide.style.display = 'block';
+      guide.innerHTML = `🎬 <strong>Step-by-Step Demo Starting</strong> — Found optimal solution in <strong>${path.length}</strong> moves.`;
+
+      let idx = 0;
+      function nextStep() {
+        if (!isDemoRunning || idx >= path.length) {
+          stopDemo();
+          return;
+        }
+        const step = path[idx];
+        clearHighlights();
+        const btn = document.getElementById('op-btn-' + step.op);
+        if (btn) btn.classList.add('demo-active');
+        guide.innerHTML = `🎬 <strong>Step ${idx + 1} of ${path.length}:</strong> Op ${step.op} — ${OP_NAMES[step.op]} &nbsp;|&nbsp; State: (${step.fromX}, ${step.fromY}) → <strong>(${step.toX}, ${step.toY})</strong>`;
+        doOp(step.op, true).then(() => {
+          idx += 1;
+          if (idx < path.length) {
+            demoTimer = setTimeout(nextStep, 1300);
+          } else {
+            demoTimer = setTimeout(() => {
+              clearHighlights();
+              isDemoRunning = false;
+            }, 600);
+          }
+        });
+      }
+      demoTimer = setTimeout(nextStep, 900);
+    }
+
+    function replayDemo() {
+      document.getElementById('a').value = initialConfig.a;
+      document.getElementById('b').value = initialConfig.b;
+      document.getElementById('ai').value = initialConfig.ai;
+      document.getElementById('bi').value = initialConfig.bi;
+      document.getElementById('af').value = initialConfig.af;
+      document.getElementById('bf').value = initialConfig.bf;
+      startGame(true);
+    }
+
+    function tryYourself() {
+      document.getElementById('a').value = initialConfig.a;
+      document.getElementById('b').value = initialConfig.b;
+      document.getElementById('ai').value = initialConfig.ai;
+      document.getElementById('bi').value = initialConfig.bi;
+      document.getElementById('af').value = initialConfig.af;
+      document.getElementById('bf').value = initialConfig.bf;
+      startGame(false);
     }
 
     function resetGame() {
+      stopDemo();
       state = {};
-      document.getElementById('setup-card').style.display = 'block';
-      document.getElementById('game-card').style.display = 'none';
-      document.getElementById('log-card').style.display = 'none';
-      document.getElementById('winner-banner').style.display = 'none';
-      document.getElementById('status-badge').textContent = '● Active Simulation';
-      document.getElementById('status-badge').className = 'status-badge status-playing';
+      {
+        document.getElementById('setup-card').style.display = 'block';
+        document.getElementById('game-card').style.display = 'none';
+        document.getElementById('log-card').style.display = 'none';
+        document.getElementById('winner-banner').style.display = 'none';
+        document.getElementById('replay-prompt').style.display = 'none';
+        document.getElementById('demo-guide').style.display = 'none';
+        document.getElementById('status-badge').textContent = '● Active Simulation';
+        document.getElementById('status-badge').className = 'status-badge status-playing';
+      }
     }
 
     function updateJugs(ai, bi, a, b) {
