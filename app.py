@@ -508,6 +508,34 @@ HTML = """
     .log-entry.info { color: var(--text-secondary); }
     .log-entry.warn { color: #fde047; border-color: rgba(250, 204, 21, 0.3); }
 
+    .footer-credits {
+      margin-top: 14px;
+      margin-bottom: 10px;
+      text-align: center;
+      padding: 14px 26px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(8, 38, 72, 0.52), rgba(3, 18, 38, 0.6));
+      border: 1px solid rgba(0, 216, 255, 0.28);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 0 20px rgba(0, 216, 255, 0.14);
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+    .footer-credits .dev-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .footer-credits .dev-names {
+      font-weight: 600;
+      color: var(--text-primary);
+      text-shadow: 0 0 10px rgba(0, 216, 255, 0.4);
+    }
+
     @media (max-width: 520px) {
       .grid2, .ops-grid { grid-template-columns: 1fr; }
       .jugs-row { gap: 28px; }
@@ -666,7 +694,6 @@ HTML = """
   </div>
 
   <div class="header">
-    <div class="badge-pill">💧 AI State-Space Puzzle</div>
     <h1>Water Jug Problem</h1>
     <p class="subtitle">Configure jug capacities and reach the target water levels using minimal state transitions.</p>
   </div>
@@ -759,6 +786,11 @@ HTML = """
     </div>
     <div id="log"></div>
   </div>
+
+  <footer class="footer-credits">
+    <div class="dev-label">developed by</div>
+    <div class="dev-names">Abhishek<br>Ahamed<br>Gowtham</div>
+  </footer>
 
   <script>
     // Animated Water Ripples & Rising Micro-Bubbles Canvas
